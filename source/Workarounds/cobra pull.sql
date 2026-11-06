@@ -1,0 +1,6 @@
+SELECT   pbi.item_cobra_xref_review.item, pbi.item_cobra_xref_review.item_subst, pbi.item_cobra_xref_review.MinorProductClass, pbi.item_cobra_xref_review.product_class_descr, pbi.item_cobra_xref_review.ItemDescription, pbi.item_cobra_xref_review.Match_yn, pbi.item_cobra_xref_review.Strength, pbi.item_cobra_xref_review.Size, 
+             pbi.item_cobra_xref_review.CurrentCorporatePrice, pbi.item_cobra_xref_review.Excl_Code, pbi.item_cobra_xref_review.Supplier, pbi.item_cobra_xref_review.Est12MoSales, pbi.item_cobra_xref_review.active_ind, pbi.item_cobra_xref_review.id, pbi.item_cobra_xref_review.ManufPartNumber, pbi.item_cobra_xref_review.major_cd, 
+             ii.ItemStatus AS subs_itemStatus, ii.Label AS subs_Label, ii.Excl_Code AS subs_Excl_Code, ii.Supplier AS subs_Supplier
+FROM     pbi.item_cobra_xref_review INNER JOIN
+             BRS_Item AS ii ON pbi.item_cobra_xref_review.item_subst = ii.Item
+WHERE   (pbi.item_cobra_xref_review.active_ind = 1) AND (pbi.item_cobra_xref_review.item <> pbi.item_cobra_xref_review.item_subst)
