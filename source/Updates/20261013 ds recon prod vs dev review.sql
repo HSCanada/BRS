@@ -883,7 +883,14 @@ AdjCode in ('XXXFGE')
 and ExtChargebackAmt <> 0
 order by  1
 
+-- TC review
 -- fix cb 
+/*
+(0 rows affected)
+(58 rows affected)
+Completion time: 2026-10-22T12:17:32.5883777-04:00
+*/
+
 UPDATE  BRS_Transaction
 SET        ExtChargebackAmt = 0
 WHERE   (FiscalMonth BETWEEN 202607 AND 202609) AND (AdjCode IN ('XXXFGE')) AND (ExtChargebackAmt <> 0)
@@ -891,7 +898,7 @@ WHERE   (FiscalMonth BETWEEN 202607 AND 202609) AND (AdjCode IN ('XXXFGE')) AND 
 SELECT   FiscalMonth, [SalesOrderNumberKEY], doctype, shipto, item, [GLBU_Class], FreeGoodsEstInd, AdjCode, AdjNote, AdjNum, NetSalesAmt,ExtendedCostAmt, ExtChargebackAmt
 FROM     BRS_Transaction AS t
 where 
-FiscalMonth between 202609 and 202609 and
+FiscalMonth between 202607 and 202607 and
 AdjCode in ('FREEGD')
 order by  1
 
@@ -905,7 +912,7 @@ FROM
 	INNER JOIN DUT_BRSales..BRS_Transaction AS dut
 	ON t.id = dut.id
 where 
-t.FiscalMonth between 202608 and 202608 and
+t.FiscalMonth between 202607 and 202608 and
 --t.AdjCode in ('XXXFGE')
 t.AdjCode <> dut.AdjCode
 order by  1
@@ -942,5 +949,21 @@ WHERE   (FiscalMonth BETWEEN 202609 AND 202609) AND (AdjNum = 'AA-005') AND (1 =
 
 -- Sept MTD FG adj - remove
 DELETE FROM BRS_Transaction
---WHERE   (FiscalMonth BETWEEN 202609 AND 202609) AND (AdjNum = 'AA-099') AND (1 = 1)
-WHERE   (FiscalMonth BETWEEN 202609 AND 202609) AND (AdjNum = 'AA-005') AND (1 = 1)
+WHERE   (FiscalMonth BETWEEN 202609 AND 202609) AND (AdjNum = 'AA-099') AND (1 = 1)
+--WHERE   (FiscalMonth BETWEEN 202609 AND 202609) AND (AdjNum = 'AA-005') AND (1 = 1)
+GO
+
+
+-- Zcorp details
+
+-- Sept MTD FG adj
+SELECT   FiscalMonth, doctype, SalesOrderNumber, FreeGoodsEstInd, AdjCode, AdjNum, AdjNote, NetSalesAmt,ExtendedCostAmt, ExtChargebackAmt, ID,  SalesOrderNumberKEY, LineNumber, Branch, TerritoryCd, Shipto, GLBU_Class,   GL_BusinessUnit, GL_Object_Cost, GL_Object_Sales, GL_Object_ChargeBack
+FROM     BRS_Transaction AS t
+where 
+FiscalMonth between 202609 and 202609 and
+Branch  = 'ZCORP' and
+doctype = 'AA' and
+--AdjCode in ('FREEGD')
+(1=1)
+
+order by  AdjNum
