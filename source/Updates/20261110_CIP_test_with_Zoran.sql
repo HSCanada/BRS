@@ -14,15 +14,24 @@ INSERT INTO [USNYMEMED5.US.HSI.LOCAL].[ExpressCoreBuyingList].[dbo].[DataInputDe
        ,[SalesPlan]
            ,[Quantity]
        ,CIPDate) 
-SELECT TOP (1000) 
+SELECT 
 @NEWID as CIPGuid
-,cast([Shipto] as int) AS [CustomerNumber]
-,cast([Item] as int)  as ItemNumbe
+--1 as CIPGuid
+,cast(t.[Shipto] as int) AS [CustomerNumber]
+,cast(t.[Item] as int)  as ItemNumbe
 ,'' as [SalesPlan]
 ,1 AS [Quantity]  
 ,null
-  FROM [BRSales].[dbo].[BRS_TransactionDW] where CalMonth = 202610 and item <> '100FBIL '
-  order by NetSalesAmt desc
+FROM
+    BRS_TransactionDW t
+    INNER JOIN BRS_Item i ON t.Item = i.Item
+WHERE
+	(t.CalMonth BETWEEN 202511 AND 202610) and
+	((i.SalesCategory) IN ('SMEQU', 'MERCH', 'TEETH')) and
+	t.Item not in ('100FBIL ', '100RESK')
+GROUP BY
+    t.Shipto,
+    t.Item
 
 -- IF YOU WANT TO SCHEDULE A CIP in a future: ExecuteAfterDate
 
@@ -44,12 +53,12 @@ select
   ,'' as CIPStatus 
   ,'Canada CIP Trevor' as ReportName 
   ,'trevor.crowley@henryschein.ca' as EmailRecipient 
-  ,'[Canada_CIP].[dbo].[CIP_New_20261110b]' as FinalTableName_DB_Schema_Table 
+  ,'[Canada_CIP].[dbo].[CIP_New_20261112a]' as FinalTableName_DB_Schema_Table 
   ,3 as AS400SettingId  -- Don't change
   ,2 as FetchDataType  -- Don't change
   ,0 AS IsProcessed-- Don't change
   ,1 as IsActive -- Don't change
-  ,'2026-11-12 19:34:42'   AS ExecuteAfterDate ; 
+  ,'2026-11-12 13:35:00'   AS ExecuteAfterDate ; 
 
 select COUNT(1) from [USNYMEMED5.US.HSI.LOCAL].[ExpressCoreBuyingList].[dbo].[DataInputDetail] WHERE CIPGuid = @NEWID
 select COUNT(1) from [USNYMEMED5.US.HSI.LOCAL].[ExpressCoreBuyingList].[dbo].[DataInput] WHERE CIPGuid = @NEWID
