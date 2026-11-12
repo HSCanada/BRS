@@ -16,7 +16,7 @@ INSERT INTO zzzItem2
 ([zzzItem], [val1])
 SELECT        Item, SUM(NetSalesAmt) AS sales
 FROM            BRS_TransactionDW
-WHERE        (CalMonth BETWEEN 202508 AND 202607)
+WHERE        (CalMonth BETWEEN 202511 AND 202610)
 GROUP BY Item
 
 
