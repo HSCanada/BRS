@@ -1,41 +1,61 @@
 ﻿-- CIP test with Zoran, 10 Nov 26
 
 
-DECLARE @NEWID UNIQUEIDENTIFIER
-SET @NEWID =  NEWID()  
+DECLARE @BatchSize INT = 50000;
+DECLARE @NEWID UNIQUEIDENTIFIER = NEWID();
 
-SELECT @NEWID
+SELECT @NEWID 
 
 
-INSERT INTO [USNYMEMED5.US.HSI.LOCAL].[ExpressCoreBuyingList].[dbo].[DataInputDetail]
-           ([CIPGuid]
-           ,[CustomerNumber] 
-           ,[ItemNumber]
-       ,[SalesPlan]
-           ,[Quantity]
-       ,CIPDate) 
-SELECT 
-@NEWID as CIPGuid
---1 as CIPGuid
-,cast(t.[Shipto] as int) AS [CustomerNumber]
-,cast(t.[Item] as int)  as ItemNumbe
-,'' as [SalesPlan]
-,1 AS [Quantity]  
-,null
-FROM
-    BRS_TransactionDW t
-    INNER JOIN BRS_Item i ON t.Item = i.Item
-WHERE
-	(t.CalMonth BETWEEN 202511 AND 202610) and
-	((i.SalesCategory) IN ('SMEQU', 'MERCH', 'TEETH')) and
-	t.Item not in ('100FBIL ', '100RESK')
-GROUP BY
-    t.Shipto,
-    t.Item
+
+
+IF OBJECT_ID('tempdb..#Src') IS NOT NULL DROP TABLE #Src;
+
+
+SELECT
+--	top 4000
+    ROW_NUMBER() OVER (ORDER BY t.Shipto, t.Item) AS RowNo,
+    CAST(t.Shipto AS INT) AS CustomerNumber,
+    CAST(t.Item   AS INT) AS ItemNumber
+INTO #Src
+FROM [CAHSIONNLSQL1.CA.HSI.LOCAL].[BRSales].dbo.BRS_TransactionDW t
+INNER JOIN [CAHSIONNLSQL1.CA.HSI.LOCAL].[BRSales].dbo.BRS_Item i ON t.Item = i.Item
+WHERE t.CalMonth BETWEEN 202511 AND 202610
+  AND i.SalesCategory IN ('SMEQU', 'MERCH', 'TEETH')
+  AND t.Item NOT IN ('100FBIL', '100RESK')
+GROUP BY t.Shipto, t.Item;
+
+CREATE UNIQUE CLUSTERED INDEX IX_Src_RowNo ON #Src (RowNo);
+
+DECLARE @Total INT = (SELECT COUNT(*) FROM #Src),
+        @From  INT = 1,
+        @Rows  INT;
+
+WHILE @From <= @Total
+BEGIN
+    -- SET @NEWID = NEWID();   -- uncomment for a new CIPGuid per batch
+
+    INSERT INTO [ExpressCoreBuyingListCA].[dbo].[DataInputDetail]
+           ([CIPGuid], [CustomerNumber], [ItemNumber], [SalesPlan], [Quantity], [CIPDate])
+    SELECT @NEWID, CustomerNumber, ItemNumber, '', 1, NULL
+    FROM #Src
+    WHERE RowNo BETWEEN @From AND @From + @BatchSize - 1;
+
+    SET @Rows = @@ROWCOUNT;
+    PRINT 'Inserted rows ' + CAST(@From AS VARCHAR(20)) + '-' 
+      + CAST(@From + @Rows - 1 AS VARCHAR(20)) + ' of ' 
+      + CAST(@Total AS VARCHAR(20));
+
+    SET @From += @BatchSize;
+END
+
+DROP TABLE #Src;
+
+
 
 -- IF YOU WANT TO SCHEDULE A CIP in a future: ExecuteAfterDate
 
-INSERT INTO [USNYMEMED5.US.HSI.LOCAL].[ExpressCoreBuyingList].[dbo].[DataInput]
+INSERT INTO [ExpressCoreBuyingListCA].[dbo].[DataInput]
            ([CIPGuid]
            ,[CIPDate]
            ,[CIPStatus]
@@ -58,11 +78,11 @@ select
   ,2 as FetchDataType  -- Don't change
   ,0 AS IsProcessed-- Don't change
   ,1 as IsActive -- Don't change
-  ,'2026-11-12 13:35:00'   AS ExecuteAfterDate ; 
+  ,'2026-11-13 14:20:00'   AS ExecuteAfterDate ; 
 
-select COUNT(1) from [USNYMEMED5.US.HSI.LOCAL].[ExpressCoreBuyingList].[dbo].[DataInputDetail] WHERE CIPGuid = @NEWID
-select COUNT(1) from [USNYMEMED5.US.HSI.LOCAL].[ExpressCoreBuyingList].[dbo].[DataInput] WHERE CIPGuid = @NEWID
+select COUNT(1) from [ExpressCoreBuyingListCA].[dbo].[DataInputDetail] WHERE CIPGuid = @NEWID
+select COUNT(1) from [ExpressCoreBuyingListCA].[dbo].[DataInput] WHERE CIPGuid = @NEWID
 
-select * from [USNYMEMED5.US.HSI.LOCAL].[ExpressCoreBuyingList].[dbo].[DataInputDetail] WHERE CIPGuid = 'A95F5474-B42A-42D1-AE1F-F9E0A37BB4BF'
-select * from [USNYMEMED5.US.HSI.LOCAL].[ExpressCoreBuyingList].[dbo].[DataInput] WHERE CIPGuid = 'A95F5474-B42A-42D1-AE1F-F9E0A37BB4BF'
+--select * from [ExpressCoreBuyingListCA].[dbo].[DataInputDetail] WHERE CIPGuid = 'DDA214B1-5E52-410E-A5B0-3E86686B3E6A'
+--select * from [ExpressCoreBuyingListCA].[dbo].[DataInput] WHERE CIPGuid = 'DDA214B1-5E52-410E-A5B0-3E86686B3E6A'
  
