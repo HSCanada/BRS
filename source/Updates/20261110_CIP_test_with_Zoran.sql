@@ -73,7 +73,7 @@ select
   ,'' as CIPStatus 
   ,'Canada CIP Trevor' as ReportName 
   ,'trevor.crowley@henryschein.ca' as EmailRecipient 
-  ,'[Canada_CIP].[dbo].[CIP_New_20261112a]' as FinalTableName_DB_Schema_Table 
+  ,'[Canada_CIP].[dbo].[CIP_New_20261115a]' as FinalTableName_DB_Schema_Table 
   ,3 as AS400SettingId  -- Don't change
   ,2 as FetchDataType  -- Don't change
   ,0 AS IsProcessed-- Don't change
