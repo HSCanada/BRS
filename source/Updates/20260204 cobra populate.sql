@@ -16,7 +16,7 @@ INSERT INTO zzzItem2
 ([zzzItem], [val1])
 SELECT        Item, SUM(NetSalesAmt) AS sales
 FROM            BRS_TransactionDW
-WHERE        (CalMonth BETWEEN 202511 AND 202610)
+WHERE        (CalMonth BETWEEN 202512 AND 202611)
 GROUP BY Item
 
 
@@ -156,3 +156,45 @@ COMMIT
 */
 
 -- truncate table zzzGroup
+
+-- add new items from excel work
+SELECT   TOP (10) zzzGroup.group1, zzzGroup.group2, zzzGroup.ID, pbi.item_cobra_xref.item
+FROM     zzzGroup LEFT OUTER JOIN
+             pbi.item_cobra_xref ON zzzGroup.group1 = pbi.item_cobra_xref.item AND zzzGroup.group2 = pbi.item_cobra_xref.item_subst
+WHERE   (zzzGroup.group2 <> '.') AND (pbi.item_cobra_xref.item IS NULL)
+
+
+INSERT INTO pbi.item_cobra_xref
+             (item, item_subst, note_txt)
+SELECT   TOP (10) zzzGroup.group1, zzzGroup.group2, 'DO20261106' AS Expr1
+FROM     zzzGroup LEFT OUTER JOIN
+             pbi.item_cobra_xref AS item_cobra_xref_1 ON zzzGroup.group1 = item_cobra_xref_1.item AND zzzGroup.group2 = item_cobra_xref_1.item_subst
+WHERE   (zzzGroup.group2 <> '.') AND (item_cobra_xref_1.item IS NULL)
+GO
+
+
+
+SELECT
+    BRS_Item.Item,
+    Sum(BRS_TransactionDW.NetSalesAmt) AS SumOfNetSalesAmt
+FROM
+    (
+        (
+            zzzShipto2
+            INNER JOIN BRS_Customer ON zzzShipto2.ST = BRS_Customer.BillTo
+        )
+        INNER JOIN BRS_TransactionDW ON BRS_Customer.ShipTo = BRS_TransactionDW.Shipto
+    )
+    INNER JOIN BRS_Item ON BRS_TransactionDW.Item = BRS_Item.Item
+WHERE
+    (
+        (
+            (BRS_TransactionDW.CalMonth) BETWEEN 202511 AND 202610
+        )
+        AND ((BRS_Item.SalesCategory) = 'MERCH')
+    )
+GROUP BY
+    BRS_Item.Item
+order by 2 desc
+
+
